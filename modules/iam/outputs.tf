@@ -5,8 +5,3 @@ output "scheduler_role_arn" {
 output "layer_cleanup_role_arn" {
   value = aws_iam_role.lambda_layer_cleanup.arn
 }
-
-output "github_actions_role_arn" {
-  value = aws_iam_role.github_actions.arn
-}
-
