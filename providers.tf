@@ -1,30 +1,27 @@
 terraform {
   cloud {
-    organization = "crimson-org"
+    organization = "arcade-lab"
     workspaces {
       name = "lambda-functions-tf"
     }
   }
 
-  required_version = "~> 1.5.0"
+  required_version = "~> 1.15.0"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.0"
+      version = "~> 6.0"
     }
   }
 }
 
+# INFO: credentials come from HCP dynamic credentials (TFC_AWS_PROVIDER_AUTH).
 provider "aws" {
-  region     = "eu-central-1"
-  access_key = var.aws_access_key
-  secret_key = var.aws_secret_key
+  region = "eu-central-1"
 }
 
 provider "aws" {
-  alias      = "us"
-  region     = "us-east-1"
-  access_key = var.aws_access_key
-  secret_key = var.aws_secret_key
+  alias  = "us"
+  region = "us-east-1"
 }

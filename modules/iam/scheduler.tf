@@ -17,7 +17,20 @@ resource "aws_iam_role" "scheduler" {
   }
 }
 
-resource "aws_iam_role_policy_attachment" "scheduler_lambda_invoke_policy" {
-  role       = aws_iam_role.scheduler.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaRole"
+resource "aws_iam_role_policy" "scheduler_invoke_layer_cleanup" {
+  name = "SchedulerInvokeLayerCleanupPolicy"
+  role = aws_iam_role.scheduler.id
+
+  policy = jsonencode({
+    Version = "2012-10-17",
+    Statement = [{
+      Sid    = "AllowInvokeLayerCleanup",
+      Effect = "Allow",
+      Action = "lambda:InvokeFunction",
+      Resource = [
+        "arn:aws:lambda:*:${data.aws_caller_identity.current.account_id}:function:${var.layer_cleanup_function_name}",
+        "arn:aws:lambda:*:${data.aws_caller_identity.current.account_id}:function:${var.layer_cleanup_function_name}:*",
+      ]
+    }]
+  })
 }

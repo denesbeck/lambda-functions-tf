@@ -1,17 +1,19 @@
-variable "aws_access_key" {
-  type        = string
-  description = "AWS Access Key"
-}
-
-variable "aws_secret_key" {
-  type        = string
-  description = "AWS Secret Key"
-}
-
 variable "lambda_functions_repo" {
   type        = string
   default     = "denesbeck/lambda-functions"
   description = "GitHub repository for the Lambda functions in the format `owner/repo`"
+}
+
+variable "managed_function_names" {
+  type        = list(string)
+  default     = ["LambdaLayerCleanup"]
+  description = "Lambda functions the GitHub Actions deploy role may update. Adding a function to the lambda-functions repo requires adding its name here."
+}
+
+variable "deploy_environments" {
+  type        = list(string)
+  default     = ["us-east-1", "eu-central-1"]
+  description = "GitHub Environments permitted to assume the deploy role, matching the deploy workflow matrix."
 }
 
 variable "timezone_eu" {
