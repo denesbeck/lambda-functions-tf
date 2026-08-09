@@ -11,7 +11,7 @@ resource "aws_s3_bucket" "s3_lambda_functions" {
   force_destroy = true
 
   tags = {
-    "application" = "lambda-functions"
+    "platform" = "lambda-functions"
   }
 }
 
@@ -20,7 +20,7 @@ resource "aws_s3_bucket" "s3_lambda_layers" {
   force_destroy = true
 
   tags = {
-    "application" = "lambda-functions"
+    "platform" = "lambda-functions"
   }
 }
 
@@ -29,7 +29,7 @@ resource "aws_s3_bucket" "s3_lambda_hashes" {
   force_destroy = true
 
   tags = {
-    "application" = "lambda-functions"
+    "platform" = "lambda-functions"
   }
 }
 

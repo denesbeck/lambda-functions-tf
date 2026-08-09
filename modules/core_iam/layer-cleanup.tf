@@ -13,7 +13,7 @@ resource "aws_iam_role" "lambda_layer_cleanup" {
   })
 
   tags = {
-    "application" = "lambda-functions"
+    "platform" = "lambda-functions"
   }
 }
 

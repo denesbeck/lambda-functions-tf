@@ -13,7 +13,7 @@ resource "aws_iam_role" "this" {
   })
 
   tags = {
-    "application" = "lambda-functions"
+    "platform" = "lambda-functions"
   }
 }
 

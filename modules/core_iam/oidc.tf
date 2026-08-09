@@ -36,7 +36,7 @@ resource "aws_iam_role" "github_actions" {
   })
 
   tags = {
-    "application" = "lambda-functions"
+    "platform" = "lambda-functions"
   }
 }
 

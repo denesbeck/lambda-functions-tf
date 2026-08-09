@@ -13,7 +13,7 @@ resource "aws_iam_role" "scheduler" {
   })
 
   tags = {
-    "application" = "lambda-functions"
+    "platform" = "lambda-functions"
   }
 }
 

@@ -17,8 +17,12 @@ locals {
     }
   }
 
+  function_names = {
+    for k, f in local.functions : k => replace(title(f.function_name), "-", "")
+  }
+
   managed_function_names = concat(
-    values(local.functions)[*].function_name,
+    values(local.function_names),
     [var.layer_cleanup_function_name],
   )
 }
@@ -67,14 +71,14 @@ module "lambda_iam" {
   source   = "./modules/lambda_iam"
   for_each = local.functions
 
-  role_name = "${replace(title(each.value.function_name), "-", "")}Role"
+  role_name = "${local.function_names[each.key]}Role"
 }
 
 module "lambda_eu" {
   source   = "./modules/lambda"
   for_each = local.functions
 
-  function_name = each.value.function_name
+  function_name = local.function_names[each.key]
   runtime       = each.value.runtime
   handler       = each.value.handler
   role_arn      = module.lambda_iam[each.key].arn
@@ -88,7 +92,7 @@ module "lambda_us" {
   source   = "./modules/lambda"
   for_each = local.functions
 
-  function_name = each.value.function_name
+  function_name = local.function_names[each.key]
   runtime       = each.value.runtime
   handler       = each.value.handler
   role_arn      = module.lambda_iam[each.key].arn
