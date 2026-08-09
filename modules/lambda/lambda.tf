@@ -1,5 +1,8 @@
-resource "aws_lambda_function" "this" {
+locals {
   function_name = replace(title(var.function_name), "-", "")
+}
+resource "aws_lambda_function" "this" {
+  function_name = local.function_name
   description   = var.description
   role          = var.role_arn
   handler       = var.handler
@@ -28,6 +31,6 @@ resource "aws_lambda_function" "this" {
 }
 
 resource "aws_cloudwatch_log_group" "this" {
-  name              = "/aws/lambda/${var.function_name}"
+  name              = "/aws/lambda/LF${local.function_name}"
   retention_in_days = var.log_retention_days
 }
