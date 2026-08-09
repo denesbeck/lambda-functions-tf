@@ -1,5 +1,5 @@
 resource "aws_iam_role" "scheduler" {
-  name = "LFSchedulerRole"
+  name = "SchedulerRole"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17",

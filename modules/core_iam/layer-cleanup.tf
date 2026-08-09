@@ -1,5 +1,5 @@
 resource "aws_iam_role" "lambda_layer_cleanup" {
-  name = "LF${var.layer_cleanup_function_name}Role"
+  name = "${var.layer_cleanup_function_name}Role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17",
