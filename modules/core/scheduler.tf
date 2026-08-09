@@ -9,7 +9,10 @@ resource "aws_scheduler_schedule" "lambda_layer_cleanup" {
   schedule_expression          = "cron(0 0 1 * ? *)"
 
   target {
-    arn      = module.lambda.arn
+    # INFO: the prod alias, so the schedule runs released code — $LATEST is
+    # rewritten by every branch deploy. The alias is created by the deploy
+    # pipeline, not Terraform.
+    arn      = "${module.lambda.arn}:prod"
     role_arn = var.scheduler_role_arn
     retry_policy {
       maximum_event_age_in_seconds = 1800
