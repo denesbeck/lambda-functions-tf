@@ -1,0 +1,260 @@
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "ProjectBucketsAdmin",
+			"Effect": "Allow",
+			"Action": "s3:*",
+			"Resource": [
+				"arn:aws:s3:::lambda-functions-*",
+				"arn:aws:s3:::lambda-layers-*",
+				"arn:aws:s3:::lambda-hashes-*"
+			],
+			"Condition": {
+				"StringEquals": {
+					"s3:ResourceAccount": "791209948343"
+				}
+			}
+		},
+		{
+			"Sid": "ProjectBucketObjectsForceDestroy",
+			"Effect": "Allow",
+			"Action": [
+				"s3:DeleteObject",
+				"s3:DeleteObjectVersion"
+			],
+			"Resource": [
+				"arn:aws:s3:::lambda-functions-*/*",
+				"arn:aws:s3:::lambda-layers-*/*",
+				"arn:aws:s3:::lambda-hashes-*/*"
+			],
+			"Condition": {
+				"StringEquals": {
+					"s3:ResourceAccount": "791209948343"
+				}
+			}
+		},
+		{
+			"Sid": "CreateProjectFunctions",
+			"Effect": "Allow",
+			"Action": "lambda:CreateFunction",
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"aws:RequestTag/platform": "lambda-functions"
+				}
+			}
+		},
+		{
+			"Sid": "ReadFunctionsForWaiters",
+			"Effect": "Allow",
+			"Action": [
+				"lambda:GetFunction",
+				"lambda:GetFunctionConfiguration",
+				"lambda:GetFunctionCodeSigningConfig",
+				"lambda:ListVersionsByFunction",
+				"lambda:ListTags"
+			],
+			"Resource": "arn:aws:lambda:*:791209948343:function:*"
+		},
+		{
+			"Sid": "ManageProjectFunctions",
+			"Effect": "Allow",
+			"Action": [
+				"lambda:DeleteFunction",
+				"lambda:GetFunction",
+				"lambda:GetFunctionConfiguration",
+				"lambda:GetFunctionCodeSigningConfig",
+				"lambda:UpdateFunctionConfiguration",
+				"lambda:PublishVersion",
+				"lambda:ListVersionsByFunction",
+				"lambda:TagResource",
+				"lambda:UntagResource",
+				"lambda:ListTags"
+			],
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"aws:ResourceTag/platform": "lambda-functions"
+				}
+			}
+		},
+		{
+			"Sid": "CreateProjectFunctionLogGroups",
+			"Effect": "Allow",
+			"Action": "logs:CreateLogGroup",
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"aws:RequestTag/platform": "lambda-functions"
+				}
+			}
+		},
+		{
+			"Sid": "ManageProjectFunctionLogGroups",
+			"Effect": "Allow",
+			"Action": [
+				"logs:DeleteLogGroup",
+				"logs:PutRetentionPolicy",
+				"logs:DeleteRetentionPolicy",
+				"logs:ListTagsForResource",
+				"logs:TagResource",
+				"logs:UntagResource"
+			],
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"aws:ResourceTag/platform": "lambda-functions"
+				}
+			}
+		},
+		{
+			"Sid": "DescribeLogGroups",
+			"Effect": "Allow",
+			"Action": "logs:DescribeLogGroups",
+			"Resource": "*"
+		},
+		{
+			"Sid": "SchedulerWrite",
+			"Effect": "Allow",
+			"Action": [
+				"scheduler:CreateSchedule",
+				"scheduler:GetSchedule",
+				"scheduler:UpdateSchedule",
+				"scheduler:DeleteSchedule",
+				"scheduler:TagResource",
+				"scheduler:UntagResource",
+				"scheduler:ListTagsForResource"
+			],
+			"Resource": "arn:aws:scheduler:*:791209948343:schedule/default/LambdaLayerCleanup"
+		},
+		{
+			"Sid": "SchedulerList",
+			"Effect": "Allow",
+			"Action": "scheduler:ListSchedules",
+			"Resource": "*"
+		},
+		{
+			"Sid": "CreateProjectRoles",
+			"Effect": "Allow",
+			"Action": [
+				"iam:CreateRole",
+				"iam:TagRole"
+			],
+			"Resource": [
+				"arn:aws:iam::791209948343:role/GitHubActionsDeployRole",
+				"arn:aws:iam::791209948343:role/SchedulerRole",
+				"arn:aws:iam::791209948343:role/LambdaLayerCleanupRole",
+				"arn:aws:iam::791209948343:role/Test1Role",
+				"arn:aws:iam::791209948343:role/Test2Role",
+				"arn:aws:iam::791209948343:role/Test3Role"
+			],
+			"Condition": {
+				"StringEquals": {
+					"aws:RequestTag/platform": "lambda-functions"
+				}
+			}
+		},
+		{
+			"Sid": "ReadRolesForWaiters",
+			"Effect": "Allow",
+			"Action": [
+				"iam:GetRole",
+				"iam:ListRoleTags",
+				"iam:ListRolePolicies",
+				"iam:ListAttachedRolePolicies",
+				"iam:ListInstanceProfilesForRole"
+			],
+			"Resource": [
+				"arn:aws:iam::791209948343:role/GitHubActionsDeployRole",
+				"arn:aws:iam::791209948343:role/SchedulerRole",
+				"arn:aws:iam::791209948343:role/LambdaLayerCleanupRole",
+				"arn:aws:iam::791209948343:role/Test1Role",
+				"arn:aws:iam::791209948343:role/Test2Role",
+				"arn:aws:iam::791209948343:role/Test3Role"
+			]
+		},
+		{
+			"Sid": "ManageProjectRoles",
+			"Effect": "Allow",
+			"Action": [
+				"iam:DeleteRole",
+				"iam:UpdateRole",
+				"iam:UpdateAssumeRolePolicy",
+				"iam:PutRolePolicy",
+				"iam:GetRolePolicy",
+				"iam:DeleteRolePolicy",
+				"iam:UntagRole"
+			],
+			"Resource": [
+				"arn:aws:iam::791209948343:role/GitHubActionsDeployRole",
+				"arn:aws:iam::791209948343:role/SchedulerRole",
+				"arn:aws:iam::791209948343:role/LambdaLayerCleanupRole",
+				"arn:aws:iam::791209948343:role/Test1Role",
+				"arn:aws:iam::791209948343:role/Test2Role",
+				"arn:aws:iam::791209948343:role/Test3Role"
+			],
+			"Condition": {
+				"StringEquals": {
+					"aws:ResourceTag/platform": "lambda-functions"
+				}
+			}
+		},
+		{
+			"Sid": "AttachOnlyLambdaBasicExecution",
+			"Effect": "Allow",
+			"Action": [
+				"iam:AttachRolePolicy",
+				"iam:DetachRolePolicy"
+			],
+			"Resource": [
+				"arn:aws:iam::791209948343:role/GitHubActionsDeployRole",
+				"arn:aws:iam::791209948343:role/SchedulerRole",
+				"arn:aws:iam::791209948343:role/LambdaLayerCleanupRole",
+				"arn:aws:iam::791209948343:role/Test1Role",
+				"arn:aws:iam::791209948343:role/Test2Role",
+				"arn:aws:iam::791209948343:role/Test3Role"
+			],
+			"Condition": {
+				"StringEquals": {
+					"aws:ResourceTag/platform": "lambda-functions"
+				},
+				"ArnEquals": {
+					"iam:PolicyARN": "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+				}
+			}
+		},
+		{
+			"Sid": "PassOnlyToLambdaAndScheduler",
+			"Effect": "Allow",
+			"Action": "iam:PassRole",
+			"Resource": [
+				"arn:aws:iam::791209948343:role/Test1Role",
+				"arn:aws:iam::791209948343:role/Test2Role",
+				"arn:aws:iam::791209948343:role/Test3Role",
+				"arn:aws:iam::791209948343:role/LambdaLayerCleanupRole",
+				"arn:aws:iam::791209948343:role/SchedulerRole"
+			],
+			"Condition": {
+				"StringEquals": {
+					"iam:PassedToService": [
+						"lambda.amazonaws.com",
+						"scheduler.amazonaws.com"
+					]
+				}
+			}
+		},
+		{
+			"Sid": "ReadGithubOidcProvider",
+			"Effect": "Allow",
+			"Action": "iam:GetOpenIDConnectProvider",
+			"Resource": "arn:aws:iam::791209948343:oidc-provider/token.actions.githubusercontent.com"
+		},
+		{
+			"Sid": "ListOidcProviders",
+			"Effect": "Allow",
+			"Action": "iam:ListOpenIDConnectProviders",
+			"Resource": "*"
+		}
+	]
+}

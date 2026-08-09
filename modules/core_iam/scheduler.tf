@@ -27,10 +27,12 @@ resource "aws_iam_role_policy" "scheduler_invoke_layer_cleanup" {
       Sid    = "AllowInvokeLayerCleanup",
       Effect = "Allow",
       Action = "lambda:InvokeFunction",
-      Resource = [
-        "arn:aws:lambda:*:${data.aws_caller_identity.current.account_id}:function:${var.layer_cleanup_function_name}",
-        "arn:aws:lambda:*:${data.aws_caller_identity.current.account_id}:function:${var.layer_cleanup_function_name}:*",
-      ]
+      Resource = flatten([
+        for region in var.deploy_environments : [
+          "arn:aws:lambda:${region}:${data.aws_caller_identity.current.account_id}:function:${var.layer_cleanup_function_name}",
+          "arn:aws:lambda:${region}:${data.aws_caller_identity.current.account_id}:function:${var.layer_cleanup_function_name}:*",
+        ]
+      ])
     }]
   })
 }

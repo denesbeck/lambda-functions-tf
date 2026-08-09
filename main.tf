@@ -34,6 +34,7 @@ module "core_eu" {
   scheduler_role_arn          = module.core_iam.scheduler_role_arn
   layer_cleanup_role_arn      = module.core_iam.layer_cleanup_role_arn
   layer_cleanup_function_name = var.layer_cleanup_function_name
+  managed_layer_names         = var.managed_layer_names
 
   providers = {
     aws = aws
@@ -47,6 +48,7 @@ module "core_us" {
   scheduler_role_arn          = module.core_iam.scheduler_role_arn
   layer_cleanup_role_arn      = module.core_iam.layer_cleanup_role_arn
   layer_cleanup_function_name = var.layer_cleanup_function_name
+  managed_layer_names         = var.managed_layer_names
 
   providers = {
     aws = aws.us
@@ -61,6 +63,7 @@ module "core_iam" {
 
   lambda_functions_repo       = var.lambda_functions_repo
   managed_function_names      = local.managed_function_names
+  managed_layer_names         = var.managed_layer_names
   layer_cleanup_function_name = var.layer_cleanup_function_name
   deploy_environments         = var.deploy_environments
   s3_resources_eu             = module.core_eu.s3_resources

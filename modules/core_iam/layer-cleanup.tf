@@ -23,22 +23,21 @@ resource "aws_iam_role_policy_attachment" "lambda_layer_cleanup_basic_exec_polic
 }
 
 resource "aws_iam_role_policy" "lambda_layer_policy" {
+  count = length(local.managed_layer_arns) > 0 ? 1 : 0
+
   name = "LambdaLayerPolicy"
   role = aws_iam_role.lambda_layer_cleanup.id
 
   policy = jsonencode({
-    Version : "2012-10-17",
-    Statement : [
-      {
-        Sid : "ListDeleteLambdaLayers",
-        "Effect" : "Allow",
-        "Action" : [
-          "lambda:DeleteLayerVersion",
-          "lambda:ListLayerVersions",
-          "lambda:ListLayers"
-        ],
-        "Resource" : "*"
-      }
-    ]
+    Version = "2012-10-17",
+    Statement = [{
+      Sid    = "PruneManagedLayerVersions",
+      Effect = "Allow",
+      Action = [
+        "lambda:DeleteLayerVersion",
+        "lambda:ListLayerVersions"
+      ],
+      Resource = local.managed_layer_arns
+    }]
   })
 }

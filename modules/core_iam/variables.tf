@@ -27,3 +27,9 @@ variable "layer_cleanup_function_name" {
   type        = string
   description = "Name of the layer cleanup function the scheduler may invoke."
 }
+
+variable "managed_layer_names" {
+  type        = list(string)
+  default     = []
+  description = "Lambda layers this platform owns. The deploy role may publish only these, and the cleanup function may delete versions of only these. The account holds layers belonging to other projects, so an empty list grants no layer access at all."
+}

@@ -22,6 +22,12 @@ variable "timezone_us" {
   description = "Timezone US"
 }
 
+variable "managed_layer_names" {
+  type        = list(string)
+  default     = []
+  description = "Lambda layers this platform owns. Add an entry when a layer is onboarded, otherwise publishing and version pruning are denied for it."
+}
+
 variable "layer_cleanup_function_name" {
   type        = string
   default     = "LambdaLayerCleanup"

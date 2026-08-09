@@ -7,4 +7,8 @@ module "lambda" {
   timeout       = 300
   memory_size   = 256
   role_arn      = var.layer_cleanup_role_arn
+
+  environment = {
+    MANAGED_LAYER_NAMES = join(",", var.managed_layer_names)
+  }
 }

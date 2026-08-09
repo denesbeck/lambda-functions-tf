@@ -17,3 +17,8 @@ variable "layer_cleanup_function_name" {
   type        = string
   description = "Name of the layer cleanup function the scheduler may invoke."
 }
+
+variable "managed_layer_names" {
+  type        = list(string)
+  description = "Lambda layers the cleanup function is allowed to prune, passed to it as an allowlist."
+}
