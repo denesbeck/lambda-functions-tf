@@ -9,7 +9,7 @@ resource "aws_scheduler_schedule" "lambda_layer_cleanup" {
   schedule_expression          = "cron(0 0 1 * ? *)"
 
   target {
-    arn      = aws_lambda_function.lambda_layer_cleanup.arn
+    arn      = module.lambda.arn
     role_arn = var.scheduler_role_arn
     retry_policy {
       maximum_event_age_in_seconds = 1800

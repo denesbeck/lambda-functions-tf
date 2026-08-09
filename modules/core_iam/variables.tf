@@ -25,6 +25,5 @@ variable "deploy_environments" {
 
 variable "layer_cleanup_function_name" {
   type        = string
-  default     = "LambdaLayerCleanup"
-  description = "Name of the layer cleanup function the scheduler may invoke. Must match `function_name` in modules/core/lambda.tf."
+  description = "Name of the layer cleanup function the scheduler may invoke."
 }
