@@ -1,5 +1,5 @@
 resource "aws_lambda_function" "this" {
-  function_name = var.function_name
+  function_name = replace(title(var.function_name), "-", "")
   description   = var.description
   role          = var.role_arn
   handler       = var.handler
