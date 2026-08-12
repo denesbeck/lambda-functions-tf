@@ -1,17 +1,7 @@
 locals {
   functions = {
-    lambda_1 = {
-      function_name = "test1"
-      runtime       = "nodejs24.x"
-      handler       = "index.handler"
-    }
-    lambda_2 = {
-      function_name = "test2"
-      runtime       = "nodejs24.x"
-      handler       = "index.handler"
-    }
-    lambda_3 = {
-      function_name = "test3"
+    lambda_01 = {
+      function_name = "test01"
       runtime       = "nodejs24.x"
       handler       = "index.handler"
     }
