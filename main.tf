@@ -1,11 +1,5 @@
 locals {
-  functions = {
-    lambda_01 = {
-      function_name = "test01"
-      runtime       = "nodejs24.x"
-      handler       = "index.handler"
-    }
-  }
+  functions = {}
 
   function_names = {
     for k, f in local.functions : k => replace(title(f.function_name), "-", "")
