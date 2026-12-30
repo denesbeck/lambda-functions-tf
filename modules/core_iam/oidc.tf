@@ -3,16 +3,15 @@ data "aws_iam_openid_connect_provider" "github" {
 }
 
 locals {
-  # INFO: deploy_environments doubles as the region list — same function name in every matrix region.
   managed_function_arns = [
-    for pair in setproduct(var.deploy_environments, var.managed_function_names) :
+    for pair in setproduct(var.regions, var.managed_function_names) :
     "arn:aws:lambda:${pair[0]}:${data.aws_caller_identity.current.account_id}:function:${pair[1]}"
   ]
 
   # INFO: PublishLayerVersion acts on the layer ARN, Get/Delete/ListLayerVersions on the
   # versioned ARN — both forms are required.
   managed_layer_arns = flatten([
-    for pair in setproduct(var.deploy_environments, var.managed_layer_names) : [
+    for pair in setproduct(var.regions, var.managed_layer_names) : [
       "arn:aws:lambda:${pair[0]}:${data.aws_caller_identity.current.account_id}:layer:${pair[1]}",
       "arn:aws:lambda:${pair[0]}:${data.aws_caller_identity.current.account_id}:layer:${pair[1]}:*",
     ]
@@ -25,7 +24,9 @@ locals {
 }
 
 resource "aws_iam_role" "github_actions" {
-  name = "GitHubActionsDeployRole"
+  name                 = "GitHubActionsDeployRole"
+  path                 = var.role_path
+  permissions_boundary = var.permissions_boundary_arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17",
@@ -43,10 +44,6 @@ resource "aws_iam_role" "github_actions" {
       }
     }]
   })
-
-  tags = {
-    "platform" = "lambda-functions"
-  }
 }
 
 resource "aws_iam_role_policy" "lambda_deploy_policy" {
@@ -77,6 +74,7 @@ resource "aws_iam_role_policy" "lambda_deploy_policy" {
             "lambda:UpdateFunctionCode",
             "lambda:UpdateFunctionConfiguration",
             "lambda:PublishVersion",
+            "lambda:GetAlias",
             "lambda:CreateAlias",
             "lambda:UpdateAlias",
             "lambda:GetFunction",

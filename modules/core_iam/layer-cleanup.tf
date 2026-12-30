@@ -1,5 +1,7 @@
 resource "aws_iam_role" "lambda_layer_cleanup" {
-  name = "${var.layer_cleanup_function_name}Role"
+  name                 = "${var.layer_cleanup_function_name}Role"
+  path                 = var.role_path
+  permissions_boundary = var.permissions_boundary_arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17",
@@ -11,10 +13,6 @@ resource "aws_iam_role" "lambda_layer_cleanup" {
       }
     }]
   })
-
-  tags = {
-    "platform" = "lambda-functions"
-  }
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_layer_cleanup_basic_exec_policy" {
@@ -30,14 +28,22 @@ resource "aws_iam_role_policy" "lambda_layer_policy" {
 
   policy = jsonencode({
     Version = "2012-10-17",
-    Statement = [{
-      Sid    = "PruneManagedLayerVersions",
-      Effect = "Allow",
-      Action = [
-        "lambda:DeleteLayerVersion",
-        "lambda:ListLayerVersions"
-      ],
-      Resource = local.managed_layer_arns
-    }]
+    Statement = [
+      {
+        Sid    = "PruneManagedLayerVersions",
+        Effect = "Allow",
+        Action = [
+          "lambda:DeleteLayerVersion",
+          "lambda:ListLayerVersions"
+        ],
+        Resource = local.managed_layer_arns
+      },
+      {
+        Sid      = "DiscoverLayerVersionsInUse",
+        Effect   = "Allow",
+        Action   = "lambda:ListFunctions",
+        Resource = "*"
+      }
+    ]
   })
 }

@@ -25,17 +25,21 @@ resource "aws_lambda_function" "this" {
       layers
     ]
   }
+}
 
-  tags = {
-    "platform" = "lambda-functions"
+# INFO: Terraform owns the alias's existence so the schedule has a stable target
+# on a clean apply. The deploy pipeline owns which version it points at.
+resource "aws_lambda_alias" "prod" {
+  name             = "prod"
+  function_name    = aws_lambda_function.this.function_name
+  function_version = aws_lambda_function.this.version
+
+  lifecycle {
+    ignore_changes = [function_version]
   }
 }
 
 resource "aws_cloudwatch_log_group" "this" {
   name              = "/aws/lambda/${var.function_name}"
   retention_in_days = var.log_retention_days
-
-  tags = {
-    "platform" = "lambda-functions"
-  }
 }

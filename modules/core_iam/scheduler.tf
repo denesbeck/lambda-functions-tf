@@ -1,5 +1,7 @@
 resource "aws_iam_role" "scheduler" {
-  name = "SchedulerRole"
+  name                 = "SchedulerRole"
+  path                 = var.role_path
+  permissions_boundary = var.permissions_boundary_arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17",
@@ -11,10 +13,6 @@ resource "aws_iam_role" "scheduler" {
       }
     }]
   })
-
-  tags = {
-    "platform" = "lambda-functions"
-  }
 }
 
 resource "aws_iam_role_policy" "scheduler_invoke_layer_cleanup" {
@@ -28,7 +26,7 @@ resource "aws_iam_role_policy" "scheduler_invoke_layer_cleanup" {
       Effect = "Allow",
       Action = "lambda:InvokeFunction",
       Resource = flatten([
-        for region in var.deploy_environments : [
+        for region in var.regions : [
           "arn:aws:lambda:${region}:${data.aws_caller_identity.current.account_id}:function:${var.layer_cleanup_function_name}",
           "arn:aws:lambda:${region}:${data.aws_caller_identity.current.account_id}:function:${var.layer_cleanup_function_name}:*",
         ]

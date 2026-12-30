@@ -16,12 +16,27 @@ terraform {
   }
 }
 
+# INFO: the run role policies authorize on this tag.
+locals {
+  default_tags = {
+    platform = "lambda-functions"
+  }
+}
+
 # INFO: credentials come from HCP dynamic credentials (TFC_AWS_PROVIDER_AUTH).
 provider "aws" {
   region = "eu-central-1"
+
+  default_tags {
+    tags = local.default_tags
+  }
 }
 
 provider "aws" {
   alias  = "us"
   region = "us-east-1"
+
+  default_tags {
+    tags = local.default_tags
+  }
 }

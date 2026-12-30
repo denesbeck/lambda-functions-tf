@@ -4,10 +4,16 @@ variable "lambda_functions_repo" {
   description = "GitHub repository for the Lambda functions in the format `owner/repo`"
 }
 
+variable "regions" {
+  type        = list(string)
+  default     = ["us-east-1", "eu-central-1"]
+  description = "Regions this platform deploys into. Used to build the function, layer and schedule ARNs the IAM policies are scoped to."
+}
+
 variable "deploy_environments" {
   type        = list(string)
   default     = ["us-east-1", "eu-central-1"]
-  description = "GitHub Environments permitted to assume the deploy role, matching the deploy workflow matrix."
+  description = "GitHub Environments permitted to assume the deploy role, matching the deploy workflow matrix. Independent of `regions`, so a stage-based environment can be added without corrupting ARN construction."
 }
 
 variable "timezone_eu" {
@@ -32,4 +38,16 @@ variable "layer_cleanup_function_name" {
   type        = string
   default     = "LambdaLayerCleanup"
   description = "Name of the layer cleanup function the scheduler may invoke."
+}
+
+variable "artifact_retention_days" {
+  type        = number
+  default     = 90
+  description = "Days a function or layer zip is kept in S3 before expiry."
+}
+
+variable "noncurrent_version_retention_days" {
+  type        = number
+  default     = 30
+  description = "Days a noncurrent object version is kept before expiry."
 }
