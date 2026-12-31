@@ -247,21 +247,31 @@ deleted before the new ones exist. Follow this order:
 4. Set `TFC_AWS_PLAN_ROLE_ARN` and `TFC_AWS_APPLY_ROLE_ARN`, and remove
    `TFC_AWS_RUN_ROLE_ARN`.
 5. Merge, check the plan imports both `prod` aliases, and confirm the apply.
-6. Push the matching role ARN change in `lambda-functions`. Its deploys fail
-   between steps 5 and 6.
-7. Force a `main` deploy of `lambda-layer-cleanup` in both regions: delete its
-   `functions/main/common-lambda-layer-cleanup.*.hash` objects from the hashes
-   bucket and re-run the workflow. A published version keeps the role it was
-   published with, so until then `prod` runs as a role that no longer exists.
-   Check with `aws lambda get-function-configuration --function-name
-   LambdaLayerCleanup:prod --query Role`.
+6. Merge `fix/iam-path-and-layer-safety` in `lambda-functions`. Its deploys
+   fail between steps 5 and 6. The merge redeploys `lambda-layer-cleanup` in
+   both regions, because the new pipeline has no stored hash for `prod` yet.
+7. Check that `prod` uses the new role in both regions with `aws lambda
+   get-function-configuration --function-name LambdaLayerCleanup:prod --query
+   Role`. A published version keeps the role it was published with, so before
+   step 6 `prod` runs as a role that no longer exists.
 
-To roll back, keep the new inline apply policy, which is needed to delete what
+To roll back, keep a copy of these steps, because the revert removes them from
+`main`. Keep the new inline apply policy, which is needed to delete what
 the migration created, and attach the saved one next to it as a temporary
 managed policy. Both do not fit inline. Take the aliases out of state with
 `terraform state rm` before reverting, or the revert deletes `prod`. Once the
-revert has applied, restore the old role ARN in `lambda-functions` and repeat
-step 7.
+revert has applied:
+
+1. Detach and delete the temporary managed policy, and restore the saved apply
+   policy inline.
+2. Delete these objects from both hashes buckets, or a later deploy skips the
+   function as unchanged: `functions/main/common-lambda-layer-cleanup.*.hash`
+   and `functions/prod/common-lambda-layer-cleanup.hash`.
+3. Revert the whole `lambda-functions` merge, because the old deploy role cannot
+   run the new pipeline. If step 6 was not done yet, push an empty commit to its
+   `main` instead.
+4. Check that the deploy succeeded in both regions, then repeat step 7,
+   expecting the old role.
 
 ---
 
@@ -281,8 +291,9 @@ under `/lambda-functions/`, which the policy already covers, and its boundary
 comes from `local.permissions_boundary_name`.
 
 Terraform changes to a function, such as its role or environment, reach `prod`
-only when the pipeline next publishes from `main`. Force that as in step 7 of
-the migration.
+only when the pipeline next publishes from `main`. To force that, delete the
+function's `functions/prod/<app>-<function>.hash` object from both hashes
+buckets and push an empty commit to `main` in `lambda-functions`.
 
 The cleanup function needs `lambda:ListFunctions` to find layers in use. It
 cannot be scoped, and returns the environment variables of every function in the
