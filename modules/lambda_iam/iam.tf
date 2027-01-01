@@ -1,5 +1,7 @@
 resource "aws_iam_role" "this" {
-  name = var.role_name
+  name                 = var.role_name
+  path                 = var.role_path
+  permissions_boundary = var.permissions_boundary_arn
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17",
@@ -11,10 +13,6 @@ resource "aws_iam_role" "this" {
       }
     }]
   })
-
-  tags = {
-    "platform" = "lambda-functions"
-  }
 }
 
 resource "aws_iam_role_policy_attachment" "this" {

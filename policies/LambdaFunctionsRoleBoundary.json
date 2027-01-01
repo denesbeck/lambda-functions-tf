@@ -1,0 +1,84 @@
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "FunctionLogging",
+			"Effect": "Allow",
+			"Action": [
+				"logs:CreateLogGroup",
+				"logs:CreateLogStream",
+				"logs:PutLogEvents"
+			],
+			"Resource": "arn:aws:logs:*:791209948343:log-group:/aws/lambda/*"
+		},
+		{
+			"Sid": "DeployFunctions",
+			"Effect": "Allow",
+			"Action": [
+				"lambda:GetFunction",
+				"lambda:GetFunctionConfiguration",
+				"lambda:UpdateFunctionCode",
+				"lambda:UpdateFunctionConfiguration",
+				"lambda:PublishVersion",
+				"lambda:GetAlias",
+				"lambda:CreateAlias",
+				"lambda:UpdateAlias"
+			],
+			"Resource": "arn:aws:lambda:*:791209948343:function:*",
+			"Condition": {
+				"StringEquals": {
+					"aws:ResourceTag/platform": "lambda-functions"
+				}
+			}
+		},
+		{
+			"Sid": "InvokeLayerCleanup",
+			"Effect": "Allow",
+			"Action": "lambda:InvokeFunction",
+			"Resource": [
+				"arn:aws:lambda:*:791209948343:function:LambdaLayerCleanup",
+				"arn:aws:lambda:*:791209948343:function:LambdaLayerCleanup:*"
+			]
+		},
+		{
+			"Sid": "DeployArtifacts",
+			"Effect": "Allow",
+			"Action": [
+				"s3:GetObject",
+				"s3:PutObject",
+				"s3:ListBucket"
+			],
+			"Resource": [
+				"arn:aws:s3:::lambda-functions-*",
+				"arn:aws:s3:::lambda-functions-*/*",
+				"arn:aws:s3:::lambda-layers-*",
+				"arn:aws:s3:::lambda-layers-*/*",
+				"arn:aws:s3:::lambda-hashes-*",
+				"arn:aws:s3:::lambda-hashes-*/*"
+			],
+			"Condition": {
+				"StringEquals": {
+					"s3:ResourceAccount": "791209948343"
+				}
+			}
+		},
+		{
+			"Sid": "ReadOwnIdentity",
+			"Effect": "Allow",
+			"Action": "sts:GetCallerIdentity",
+			"Resource": "*"
+		},
+		{
+			"Sid": "NeverIamNeverChaining",
+			"Effect": "Deny",
+			"Action": [
+				"iam:*",
+				"sts:AssumeRole",
+				"sts:AssumeRoleWithWebIdentity",
+				"organizations:*",
+				"account:*"
+			],
+			"Resource": "*"
+		}
+	]
+}

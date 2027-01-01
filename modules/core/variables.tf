@@ -22,3 +22,13 @@ variable "managed_layer_names" {
   type        = list(string)
   description = "Lambda layers the cleanup function is allowed to prune, passed to it as an allowlist."
 }
+
+variable "artifact_retention_days" {
+  type        = number
+  description = "Days a function or layer zip is kept in S3 before expiry."
+}
+
+variable "noncurrent_version_retention_days" {
+  type        = number
+  description = "Days a noncurrent object version is kept before expiry."
+}

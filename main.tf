@@ -1,3 +1,5 @@
+data "aws_caller_identity" "current" {}
+
 locals {
   functions = {}
 
@@ -9,16 +11,24 @@ locals {
     values(local.function_names),
     [var.layer_cleanup_function_name],
   )
+
+  # INFO: the hand-applied policies hardcode both values, so they are not variables.
+  role_path                 = "/lambda-functions/"
+  permissions_boundary_name = "LambdaFunctionsRoleBoundary"
+
+  permissions_boundary_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/${local.permissions_boundary_name}"
 }
 
 module "core_eu" {
   source = "./modules/core"
 
-  timezone                    = var.timezone_eu
-  scheduler_role_arn          = module.core_iam.scheduler_role_arn
-  layer_cleanup_role_arn      = module.core_iam.layer_cleanup_role_arn
-  layer_cleanup_function_name = var.layer_cleanup_function_name
-  managed_layer_names         = var.managed_layer_names
+  timezone                          = var.timezone_eu
+  scheduler_role_arn                = module.core_iam.scheduler_role_arn
+  layer_cleanup_role_arn            = module.core_iam.layer_cleanup_role_arn
+  layer_cleanup_function_name       = var.layer_cleanup_function_name
+  managed_layer_names               = var.managed_layer_names
+  artifact_retention_days           = var.artifact_retention_days
+  noncurrent_version_retention_days = var.noncurrent_version_retention_days
 
   providers = {
     aws = aws
@@ -28,18 +38,20 @@ module "core_eu" {
 module "core_us" {
   source = "./modules/core"
 
-  timezone                    = var.timezone_us
-  scheduler_role_arn          = module.core_iam.scheduler_role_arn
-  layer_cleanup_role_arn      = module.core_iam.layer_cleanup_role_arn
-  layer_cleanup_function_name = var.layer_cleanup_function_name
-  managed_layer_names         = var.managed_layer_names
+  timezone                          = var.timezone_us
+  scheduler_role_arn                = module.core_iam.scheduler_role_arn
+  layer_cleanup_role_arn            = module.core_iam.layer_cleanup_role_arn
+  layer_cleanup_function_name       = var.layer_cleanup_function_name
+  managed_layer_names               = var.managed_layer_names
+  artifact_retention_days           = var.artifact_retention_days
+  noncurrent_version_retention_days = var.noncurrent_version_retention_days
 
   providers = {
     aws = aws.us
   }
 }
 
-# INFO: 
+# INFO:
 # IAM is global, therefore, scheduler and layer cleanup IAM roles
 # are separated from the core module to avoid creating duplicates
 module "core_iam" {
@@ -49,7 +61,10 @@ module "core_iam" {
   managed_function_names      = local.managed_function_names
   managed_layer_names         = var.managed_layer_names
   layer_cleanup_function_name = var.layer_cleanup_function_name
+  regions                     = var.regions
   deploy_environments         = var.deploy_environments
+  role_path                   = local.role_path
+  permissions_boundary_arn    = local.permissions_boundary_arn
   s3_resources_eu             = module.core_eu.s3_resources
   s3_resources_us             = module.core_us.s3_resources
 }
@@ -58,7 +73,9 @@ module "lambda_iam" {
   source   = "./modules/lambda_iam"
   for_each = local.functions
 
-  role_name = "${local.function_names[each.key]}Role"
+  role_name                = "${local.function_names[each.key]}Role"
+  role_path                = local.role_path
+  permissions_boundary_arn = local.permissions_boundary_arn
 }
 
 module "lambda_eu" {

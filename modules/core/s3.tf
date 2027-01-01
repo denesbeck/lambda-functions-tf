@@ -9,28 +9,16 @@ resource "random_string" "random" {
 resource "aws_s3_bucket" "s3_lambda_functions" {
   bucket        = "lambda-functions-${random_string.random.id}"
   force_destroy = true
-
-  tags = {
-    "platform" = "lambda-functions"
-  }
 }
 
 resource "aws_s3_bucket" "s3_lambda_layers" {
   bucket        = "lambda-layers-${random_string.random.id}"
   force_destroy = true
-
-  tags = {
-    "platform" = "lambda-functions"
-  }
 }
 
 resource "aws_s3_bucket" "s3_lambda_hashes" {
   bucket        = "lambda-hashes-${random_string.random.id}"
   force_destroy = true
-
-  tags = {
-    "platform" = "lambda-functions"
-  }
 }
 
 locals {
@@ -38,6 +26,13 @@ locals {
     functions = aws_s3_bucket.s3_lambda_functions.id
     layers    = aws_s3_bucket.s3_lambda_layers.id
     hashes    = aws_s3_bucket.s3_lambda_hashes.id
+  }
+
+  # INFO: hashes are change-detection state and must not expire — an expired
+  # hash silently forces a full redeploy on the next push.
+  artifact_buckets = {
+    functions = aws_s3_bucket.s3_lambda_functions.id
+    layers    = aws_s3_bucket.s3_lambda_layers.id
   }
 
   bucket_arns = {
@@ -76,6 +71,53 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "this" {
     }
     bucket_key_enabled = true
   }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "artifacts" {
+  for_each = local.artifact_buckets
+  bucket   = each.value
+
+  rule {
+    id     = "expire-artifacts"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = var.artifact_retention_days
+    }
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.noncurrent_version_retention_days
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.this]
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "hashes" {
+  bucket = aws_s3_bucket.s3_lambda_hashes.id
+
+  rule {
+    id     = "expire-superseded-hashes"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.noncurrent_version_retention_days
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.this]
 }
 
 resource "aws_s3_bucket_policy" "deny_insecure_transport" {
