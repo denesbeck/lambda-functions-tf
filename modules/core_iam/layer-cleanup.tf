@@ -16,7 +16,8 @@ resource "aws_iam_role" "lambda_layer_cleanup" {
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_layer_cleanup_basic_exec_policy" {
-  role       = aws_iam_role.lambda_layer_cleanup.name
+  # id, not name: replacing the role must also recreate this attachment.
+  role       = aws_iam_role.lambda_layer_cleanup.id
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
